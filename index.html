@@ -632,13 +632,15 @@ async function cargarDesdeDrive() {
     document.getElementById('driveSaved').style.display = 'flex';
 
     pdfBuffers = [];
-    const BATCH = 5; // descargar 5 a la vez
+    const BATCH = 3;
     for (let i = 0; i < files.length; i += BATCH) {
       const grupo = files.slice(i, i + BATCH);
       updateProgress(i, files.length, grupo[0].name);
       const resultados = await Promise.allSettled(
         grupo.map(async f => {
-          const r = await fetch(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media&key=AIzaSyB_H2upRg9azJY9E3JRdfgjqVMiPO_dSfo`);
+          // URL directa de Drive — sin restricción CORS para archivos públicos
+          const url = `https://drive.google.com/uc?export=download&id=${f.id}`;
+          const r = await fetch(url);
           if (!r.ok) throw new Error(`HTTP ${r.status}`);
           return { name: f.name, buffer: await r.arrayBuffer() };
         })
