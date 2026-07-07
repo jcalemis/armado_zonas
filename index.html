@@ -638,8 +638,8 @@ async function cargarDesdeDrive() {
       updateProgress(i, files.length, grupo[0].name);
       const resultados = await Promise.allSettled(
         grupo.map(async f => {
-          // URL directa de Drive — sin restricción CORS para archivos públicos
-          const url = `https://drive.google.com/uc?export=download&id=${f.id}`;
+          // Usar proxy propio para evitar CORS
+          const url = `/api/pdf?id=${f.id}`;
           const r = await fetch(url);
           if (!r.ok) throw new Error(`HTTP ${r.status}`);
           return { name: f.name, buffer: await r.arrayBuffer() };
